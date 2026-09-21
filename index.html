@@ -6,19 +6,23 @@
     <title>Image Splitter</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <style>
+        /* Modernized border definitions and component separation CSS */
         :root {
             --primary: #6366f1;
+            --primary-hover: #4f46e5;
             --bg-gradient: linear-gradient(135deg, #f0f4ff 0%, #f9f5ff 100%);
             --card-bg: #ffffff;
             --text-main: #1e293b;
             --text-muted: #94a3b8;
             --inner-bg: #f8fafc;
+            --border-color: #e2e8f0;
+            --border-focus: #818cf8;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
         
         body {
-            font-family: 'Pretendard', -apple-system, sans-serif;
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             background: var(--bg-gradient);
             color: var(--text-main);
             min-height: 100vh;
@@ -28,16 +32,23 @@
             padding: 16px;
         }
 
+        /* 메인 앱 카드가 명확한 테두리로 강조됨 */
         .app-container {
             width: 100%;
-            max-width: 400px; /* 모바일 최적화 폭 */
+            max-width: 420px;
             background: var(--card-bg);
-            border-radius: 32px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
-            padding: 32px 20px;
+            border-radius: 28px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 16px 32px rgba(99, 102, 241, 0.08), 0 4px 12px rgba(0,0,0,0.03);
+            padding: 28px 20px;
         }
 
-        header { text-align: center; margin-bottom: 24px; }
+        header {
+            text-align: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
         header h1 { 
             font-size: 2.2rem; 
             background: linear-gradient(to right, #6366f1, #d946ef);
@@ -47,28 +58,35 @@
         }
         header p { color: var(--text-muted); font-size: 0.9rem; margin-top: 4px; }
 
-        /* 업로드 영역 */
+        /* 업로드 드롭존 테두리 강조 및 반응형 스타일 */
         #drop-zone {
-            background: #fff;
-            border: 2px dashed #e2e8f0;
-            border-radius: 24px;
-            padding: 40px 10px;
+            background: #ffffff;
+            border: 2px dashed #cbd5e1;
+            border-radius: 20px;
+            padding: 32px 12px;
             text-align: center;
             cursor: pointer;
             margin-bottom: 20px;
-            transition: border-color 0.3s; /* 시각적 피드백을 위한 애니메이션 */
+            transition: all 0.25s ease;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
         }
-        #drop-zone.dragover { /* 드래그 중일 때 스타일 */
+        #drop-zone:hover {
+            border-color: var(--primary);
+            background-color: #f8fafc;
+        }
+        #drop-zone.dragover {
             border-color: var(--primary);
             background-color: #f1f5f9;
+            transform: scale(1.01);
         }
-        .upload-icon { font-size: 32px; margin-bottom: 8px; display: block; }
+        .upload-icon { font-size: 36px; margin-bottom: 8px; display: block; }
 
-        /* 설정 컨테이너 */
+        /* 설정 컨테이너 외곽선 및 배경 구획 */
         .settings-container {
             background: var(--inner-bg);
-            border-radius: 24px;
-            padding: 16px;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            padding: 18px;
             margin-bottom: 20px;
         }
 
@@ -83,29 +101,36 @@
             margin-bottom: 16px;
         }
         .section-title::before, .section-title::after {
-            content: ""; flex: 1; height: 1px; background: #e2e8f0;
+            content: ""; flex: 1; height: 1px; background: var(--border-color);
         }
 
         .grid-wrapper {
             display: flex; 
-            gap: 10px;
-            margin-bottom: 12px;
+            gap: 12px;
+            margin-bottom: 14px;
         }
 
+        /* 컨트롤 그룹 요소별 카드 테두리 */
         .control-group {
             flex: 1; 
             background: #ffffff;
-            padding: 14px 4px;
-            border-radius: 18px;
+            padding: 12px 6px;
+            border-radius: 16px;
             text-align: center;
-            border: 1px solid #f1f5f9;
+            border: 1px solid var(--border-color);
             min-width: 0;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .control-group:focus-within, .control-group:hover {
+            border-color: var(--border-focus);
+            box-shadow: 0 3px 8px rgba(99, 102, 241, 0.1);
         }
 
         .control-group b {
             display: block;
             font-size: 0.75rem;
-            color: #94a3b8;
+            color: #64748b;
             margin-bottom: 8px;
             white-space: nowrap;
         }
@@ -114,14 +139,14 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 4px;
+            gap: 6px;
         }
 
         .number-picker input {
-            width: 32px;
+            width: 36px;
             border: none;
             text-align: center;
-            font-size: 1.4rem;
+            font-size: 1.3rem;
             font-weight: 800;
             color: var(--text-main);
             background: transparent;
@@ -132,37 +157,51 @@
             -webkit-appearance: none; margin: 0;
         }
 
+        /* 증감 버튼 테두리 및 효과 */
         .btn-step {
-            width: 28px;
-            height: 28px;
-            border: none;
-            background: #f1f5f9;
+            width: 30px;
+            height: 30px;
+            border: 1px solid var(--border-color);
+            background: #ffffff;
             border-radius: 50%;
             font-size: 1rem;
+            font-weight: 700;
             color: var(--primary);
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
+            transition: all 0.2s ease;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.03);
         }
-        .btn-step:active { transform: scale(0.9); background: #e2e8f0; }
+        .btn-step:hover {
+            background: #f1f5f9;
+            border-color: var(--primary);
+        }
+        .btn-step:active { transform: scale(0.92); background: #e2e8f0; }
 
-        /* 저장 품질 */
+        /* 저장 품질 드롭다운 테두리 */
         .quality-wrapper { position: relative; }
         select {
             width: 100%;
-            padding: 14px 16px;
+            padding: 12px 16px;
             border-radius: 14px;
-            border: 1px solid #e2e8f0;
+            border: 1px solid var(--border-color);
             appearance: none;
-            font-size: 0.9rem;
+            font-size: 0.88rem;
             font-weight: 600;
-            background: white;
-            color: #475569;
+            background: #ffffff;
+            color: #334155;
+            outline: none;
+            cursor: pointer;
+            transition: border-color 0.2s ease;
+        }
+        select:hover, select:focus {
+            border-color: var(--primary);
         }
         .quality-wrapper::after {
-            content: '▾'; position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: #94a3b8;
+            content: '▾'; position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: #94a3b8; pointer-events: none;
         }
 
         /* 메인 버튼 */
@@ -170,21 +209,56 @@
             width: 100%;
             background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
             color: white;
-            border: none;
-            padding: 18px;
-            border-radius: 18px;
-            font-size: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 16px;
+            border-radius: 16px;
+            font-size: 0.98rem;
             font-weight: 800;
-            box-shadow: 0 10px 20px -5px rgba(99, 102, 241, 0.4);
+            box-shadow: 0 8px 20px -4px rgba(99, 102, 241, 0.4);
             cursor: pointer;
+            transition: all 0.2s ease;
         }
-        #splitBtn:disabled { background: #cbd5e1; box-shadow: none; }
+        #splitBtn:hover {
+            opacity: 0.95;
+            transform: translateY(-1px);
+            box-shadow: 0 12px 24px -4px rgba(99, 102, 241, 0.45);
+        }
+        #splitBtn:active {
+            transform: translateY(0);
+        }
+        #splitBtn:disabled { background: #cbd5e1; box-shadow: none; border: none; cursor: not-allowed; }
 
-        #preview-container { margin-top: 32px; display: none; }
-        #preview { display: grid; gap: 4px; background: #f1f5f9; padding: 6px; border-radius: 16px; }
-        #preview img { width: 100%; border-radius: 4px; display: block; }
+        /* 미리보기 영역 테두리 및 이미지 타일 테두리 */
+        #preview-container { 
+            margin-top: 24px; 
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+            display: none; 
+        }
+        #preview { 
+            display: grid; 
+            gap: 6px; 
+            background: var(--inner-bg); 
+            padding: 10px; 
+            border-radius: 18px; 
+            border: 1px solid var(--border-color);
+        }
+        #preview img { 
+            width: 100%; 
+            border-radius: 6px; 
+            display: block; 
+            border: 1px solid var(--border-color);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+        }
 
-        footer { margin-top: 24px; text-align: center; font-size: 0.75rem; color: #94a3b8; }
+        footer { 
+            margin-top: 24px; 
+            padding-top: 16px;
+            border-top: 1px dashed var(--border-color);
+            text-align: center; 
+            font-size: 0.75rem; 
+            color: #94a3b8; 
+        }
     </style>
 </head>
 <body oncontextmenu="return false">
@@ -195,7 +269,7 @@
         <p>나만의 감성 피드 분할 도구</p>
     </header>
     
-    <!-- 업로드 영역에 드래그 이벤트 리스너가 추가될 예정입니다. -->
+    <!-- 업로드 영역 -->
     <div id="drop-zone" onclick="document.getElementById('imageInput').click()">
         <span class="upload-icon">🖼️</span>
         <p id="drop-text" style="font-weight: 700; color: #64748b; font-size: 0.9rem;">사진을 불러오거나 끌어다 놓으세요</p>
@@ -260,7 +334,6 @@
     const imageInput = document.getElementById('imageInput');
     const dropZone = document.getElementById('drop-zone');
 
-    // [수정 포인트] 파일 처리 로직을 함수로 분리
     function handleFile(file) {
         if (!file || !file.type.startsWith('image/')) {
             alert('이미지 파일만 업로드 가능합니다.');
@@ -272,23 +345,19 @@
         updatePreview();
     }
 
-    // [수정 포인트] 파일 드래그 앤 드롭 이벤트 리스너 추가
-    
-    // 드래그해서 영역 위에 있을 때
+    // 파일 드래그 앤 드롭 이벤트
     dropZone.addEventListener('dragover', (e) => {
-        e.preventDefault(); // 파일이 새 탭에서 열리는 것을 방지
+        e.preventDefault();
         e.stopPropagation();
         dropZone.classList.add('dragover');
     });
 
-    // 드래그해서 영역을 벗어났을 때
     dropZone.addEventListener('dragleave', (e) => {
         e.preventDefault();
         e.stopPropagation();
         dropZone.classList.remove('dragover');
     });
 
-    // 파일을 영역 위에 놓았을 때
     dropZone.addEventListener('drop', (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -300,7 +369,6 @@
         }
     });
 
-    // 클릭해서 파일 업로드 (기존 방식)
     imageInput.addEventListener('change', (e) => {
         if (e.target.files.length) {
             handleFile(e.target.files[0]);
